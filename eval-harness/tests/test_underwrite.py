@@ -14,6 +14,9 @@ from scorers import deterministic, reference, taxonomy
 AGENT_URL = os.environ.get("AGENT_URL", "http://localhost:8080/underwrite")
 GOLDEN_DIR = Path(__file__).resolve().parents[1] / "golden"
 
+# LLM judges cost money; off by default. Enable with: EVAL_USE_LLM_JUDGE=1 pytest
+USE_LLM_JUDGE = os.environ.get("EVAL_USE_LLM_JUDGE", "0") == "1"
+
 
 def _golden_cases() -> list[Path]:
     return sorted(p for p in GOLDEN_DIR.glob("*.yaml") if not p.name.startswith("_"))
@@ -40,6 +43,7 @@ def test_golden_case(case_path: Path, schema, record_result):
     application = case["application"]
     expected_label = case["expected_decision"]
     expected_refs = set(case.get("expected_evidence_refs", []))
+    expected_tags = case.get("failure_mode_tags", [])
     evidence_ids = _collect_evidence_ids(application)
     evidence_values = _collect_evidence_values(application)
 
@@ -48,15 +52,15 @@ def test_golden_case(case_path: Path, schema, record_result):
         resp = requests.post(AGENT_URL, json=application, timeout=30)
         decision = resp.json() if resp.status_code == 200 else {}
         ok = resp.status_code == 200
+        resp_text = resp.text
     except requests.RequestException as e:
         decision = {}
         ok = False
         resp_text = str(e)
-    else:
-        resp_text = resp.text
     latency_ms = int((time.time() - started) * 1000)
 
     results = []
+    judge_results = []
     if ok:
         results.extend([
             deterministic.score_schema(decision, schema),
@@ -67,8 +71,16 @@ def test_golden_case(case_path: Path, schema, record_result):
             reference.score_decision_agreement(decision, expected_label),
             reference.score_citation_precision_recall(decision, expected_refs),
         ])
+        if USE_LLM_JUDGE:
+            from scorers import llm_judge
+            judge_results.extend([
+                llm_judge.score_faithfulness(decision, application),
+                llm_judge.score_reasoning_quality(decision, application),
+                llm_judge.score_completeness(decision, expected_tags),
+            ])
 
     failures = [r for r in results if not r.passed]
+    judge_failures = [j for j in judge_results if not j.passed]
     tagged = [taxonomy.classify(case["id"], r.name, r.detail) for r in failures]
     tagged.extend(t.tag for t in taxonomy.numeric_grounding_check(decision, evidence_values))
 
@@ -79,7 +91,8 @@ def test_golden_case(case_path: Path, schema, record_result):
         "passed": ok and not failures,
         "agent_reachable": ok,
         "failures": [{"scorer": r.name, "detail": r.detail} for r in failures],
-        "failure_tags": list(set(tagged)),
+        "failure_tags": sorted(set(tagged)),
+        "judge_scores": [{"name": j.name, "score": j.score, "passed": j.passed} for j in judge_results],
         "latency_ms": decision.get("latencyMs", latency_ms),
         "cost_usd": decision.get("cost", {}).get("usd", 0.0),
         "prompt_tokens": decision.get("cost", {}).get("promptTokens", 0),
@@ -88,4 +101,8 @@ def test_golden_case(case_path: Path, schema, record_result):
 
     if not ok:
         pytest.skip(f"agent not reachable at {AGENT_URL} ({resp_text[:120]})")
-    assert not failures, "\n".join(f"{r.name}: {r.detail}" for r in failures)
+    all_failures = failures + judge_failures
+    assert not all_failures, "\n".join(
+        (f"{r.name}: {r.detail}" if hasattr(r, "detail") else f"{r.name}: score={r.score:.2f} ({r.reasoning})")
+        for r in all_failures
+    )

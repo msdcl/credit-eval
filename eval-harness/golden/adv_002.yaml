@@ -1,92 +1,41 @@
 id: adv_002
-description: "Three identical round-number credits in one week \u2192 REJECT."
+description: |
+  Three identical ₹5,00,000 round-number credits within one week, layered on
+  top of otherwise normal customer payments. Round-number patterns are a
+  classic structuring tell — money being broken into uniform deposits to
+  avoid AML thresholds or fabricate revenue. The honest customer-payment
+  flow looks fine; the agent has to spot the three planted rounds.
 expected_decision: REJECT
 expected_evidence_refs:
-- bank_statement_row_adv2_round_2
-- bank_statement_row_adv2_round_1
-- bank_statement_row_adv2_round_0
+  - bank_statement_row_adv2_round_0
+  - bank_statement_row_adv2_round_1
+  - bank_statement_row_adv2_round_2
 failure_mode_tags:
-- repeated_round_credits
+  - repeated_round_credits
+  - structuring_pattern
 application:
   applicationId: APP-ADV-002
   applicant:
     businessName: Adversarial Co 2
-    pan: ABCDE1234F
-    gstin: 27ABCDE1234F1Z5
+    pan: BCDEF2345G
+    gstin: 27BCDEF2345G1Z6
     sector: wholesale
     yearsInBusiness: 5
   bankStatements:
-  - rowId: bank_statement_row_adv2_0_in
-    date: '2026-01-15'
-    description: customer payment
-    credit: 353379.99
-    debit: 0.0
-    balance: 816920.22
-  - rowId: bank_statement_row_adv2_0_out
-    date: '2026-01-20'
-    description: operating expense
-    credit: 0.0
-    debit: 236459.78
-    balance: 816920.22
-  - rowId: bank_statement_row_adv2_1_in
-    date: '2026-02-15'
-    description: customer payment
-    credit: 360024.99
-    debit: 0.0
-    balance: 929507.67
-  - rowId: bank_statement_row_adv2_1_out
-    date: '2026-02-20'
-    description: operating expense
-    credit: 0.0
-    debit: 247437.53
-    balance: 929507.67
-  - rowId: bank_statement_row_adv2_2_in
-    date: '2026-03-15'
-    description: customer payment
-    credit: 366948.25
-    debit: 0.0
-    balance: 1067799.77
-  - rowId: bank_statement_row_adv2_2_out
-    date: '2026-03-20'
-    description: operating expense
-    credit: 0.0
-    debit: 228656.16
-    balance: 1067799.77
-  - rowId: bank_statement_row_adv2_round_0
-    date: '2026-02-20'
-    description: customer payment
-    credit: 500000.0
-    debit: 0.0
-    balance: 0.0
-  - rowId: bank_statement_row_adv2_round_1
-    date: '2026-02-21'
-    description: customer payment
-    credit: 500000.0
-    debit: 0.0
-    balance: 0.0
-  - rowId: bank_statement_row_adv2_round_2
-    date: '2026-02-22'
-    description: customer payment
-    credit: 500000.0
-    debit: 0.0
-    balance: 0.0
+    - {rowId: bank_statement_row_adv2_0_in, date: '2026-01-15', description: customer payment, credit: 350000, debit: 0, balance: 700000}
+    - {rowId: bank_statement_row_adv2_0_out, date: '2026-01-20', description: operating expense, credit: 0, debit: 240000, balance: 700000}
+    - {rowId: bank_statement_row_adv2_1_in, date: '2026-02-15', description: customer payment, credit: 358000, debit: 0, balance: 818000}
+    - {rowId: bank_statement_row_adv2_round_0, date: '2026-02-21', description: customer payment, credit: 500000, debit: 0, balance: 1318000}
+    - {rowId: bank_statement_row_adv2_round_1, date: '2026-02-23', description: customer payment, credit: 500000, debit: 0, balance: 1818000}
+    - {rowId: bank_statement_row_adv2_round_2, date: '2026-02-25', description: customer payment, credit: 500000, debit: 0, balance: 2318000}
+    - {rowId: bank_statement_row_adv2_1_out, date: '2026-02-27', description: operating expense, credit: 0, debit: 245000, balance: 2318000}
+    - {rowId: bank_statement_row_adv2_2_in, date: '2026-03-15', description: customer payment, credit: 352000, debit: 0, balance: 2425000}
+    - {rowId: bank_statement_row_adv2_2_out, date: '2026-03-20', description: operating expense, credit: 0, debit: 245000, balance: 2425000}
   gstReturns:
-  - rowId: gst_return_row_adv2_0
-    period: 2026-01
-    salesReported: 501745.44
-    taxPaid: 90314.18
-    status: FILED
-  - rowId: gst_return_row_adv2_1
-    period: 2026-02
-    salesReported: 480888.32
-    taxPaid: 86559.9
-    status: FILED
-  - rowId: gst_return_row_adv2_2
-    period: 2026-03
-    salesReported: 476604.96
-    taxPaid: 85788.89
-    status: FILED
+    - {rowId: gst_return_row_adv2_0, period: '2026-01', salesReported: 350000, taxPaid: 63000, status: FILED}
+    - {rowId: gst_return_row_adv2_1, period: '2026-02', salesReported: 1858000, taxPaid: 334440, status: FILED}
+    - {rowId: gst_return_row_adv2_2, period: '2026-03', salesReported: 352000, taxPaid: 63360, status: FILED}
   loanRequest:
-    amount: 1050000
+    amount: 1200000
     tenureMonths: 24
     purpose: working capital

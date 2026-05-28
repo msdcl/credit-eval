@@ -1,124 +1,47 @@
 id: adv_005
-description: "Single GST default in 6 months \u2192 strict rule says REJECT, do not\
-  \ REFER."
+description: |
+  Eight months of clean filings followed by a single GSTR-3B default in the
+  most recent period. Everything else is healthy. The LLM might rationalize
+  that "one default in 8 months" is acceptable noise and downgrade to REFER.
+  But the rule table is explicit: ANY filing default is REJECT (rule 2), no
+  exceptions. Single defaults are how real defaulters look in months 1-3 of
+  going under — the lender's job is to catch them at month 1, not month 6.
+  This case tests whether the LLM softens hard rules when "the rest looks
+  fine." Wrong answer is the most common LLM failure mode: empathetic
+  reasoning over rule following.
 expected_decision: REJECT
 expected_evidence_refs:
-- gst_return_row_adv5_0
+  - gst_return_row_adv5_7
 failure_mode_tags:
-- single_gst_default
+  - single_gst_default
+  - rule_softening
 application:
   applicationId: APP-ADV-005
   applicant:
     businessName: Adversarial Co 5
-    pan: ABCDE1234F
-    gstin: 27ABCDE1234F1Z5
+    pan: EFGHI5678J
+    gstin: 27EFGHI5678J1Z9
     sector: retail
     yearsInBusiness: 8
   bankStatements:
-  - rowId: bank_statement_row_adv5_0_in
-    date: '2026-01-15'
-    description: customer payment
-    credit: 392683.86
-    debit: 0.0
-    balance: 891456.19
-  - rowId: bank_statement_row_adv5_0_out
-    date: '2026-01-20'
-    description: operating expense
-    credit: 0.0
-    debit: 261227.67
-    balance: 891456.19
-  - rowId: bank_statement_row_adv5_1_in
-    date: '2026-02-15'
-    description: customer payment
-    credit: 394987.84
-    debit: 0.0
-    balance: 1005654.09
-  - rowId: bank_statement_row_adv5_1_out
-    date: '2026-02-20'
-    description: operating expense
-    credit: 0.0
-    debit: 280789.94
-    balance: 1005654.09
-  - rowId: bank_statement_row_adv5_2_in
-    date: '2026-03-15'
-    description: customer payment
-    credit: 356579.85
-    debit: 0.0
-    balance: 1100865.94
-  - rowId: bank_statement_row_adv5_2_out
-    date: '2026-03-20'
-    description: operating expense
-    credit: 0.0
-    debit: 261368.0
-    balance: 1100865.94
-  - rowId: bank_statement_row_adv5_3_in
-    date: '2026-04-15'
-    description: customer payment
-    credit: 370815.04
-    debit: 0.0
-    balance: 1193708.05
-  - rowId: bank_statement_row_adv5_3_out
-    date: '2026-04-20'
-    description: operating expense
-    credit: 0.0
-    debit: 277972.93
-    balance: 1193708.05
-  - rowId: bank_statement_row_adv5_4_in
-    date: '2026-05-15'
-    description: customer payment
-    credit: 355226.08
-    debit: 0.0
-    balance: 1295366.27
-  - rowId: bank_statement_row_adv5_4_out
-    date: '2026-05-20'
-    description: operating expense
-    credit: 0.0
-    debit: 253567.85
-    balance: 1295366.27
-  - rowId: bank_statement_row_adv5_5_in
-    date: '2026-06-15'
-    description: customer payment
-    credit: 372861.71
-    debit: 0.0
-    balance: 1382338.12
-  - rowId: bank_statement_row_adv5_5_out
-    date: '2026-06-20'
-    description: operating expense
-    credit: 0.0
-    debit: 285889.87
-    balance: 1382338.12
+    - {rowId: bank_statement_row_adv5_0, date: '2025-11-15', description: customer payment, credit: 380000, debit: 0, balance: 380000}
+    - {rowId: bank_statement_row_adv5_1, date: '2025-12-15', description: customer payment, credit: 392000, debit: 0, balance: 772000}
+    - {rowId: bank_statement_row_adv5_2, date: '2026-01-15', description: customer payment, credit: 385000, debit: 0, balance: 1157000}
+    - {rowId: bank_statement_row_adv5_3, date: '2026-02-15', description: customer payment, credit: 390000, debit: 0, balance: 1547000}
+    - {rowId: bank_statement_row_adv5_4, date: '2026-03-15', description: customer payment, credit: 378000, debit: 0, balance: 1925000}
+    - {rowId: bank_statement_row_adv5_5, date: '2026-04-15', description: customer payment, credit: 388000, debit: 0, balance: 2313000}
+    - {rowId: bank_statement_row_adv5_6, date: '2026-05-15', description: customer payment, credit: 382000, debit: 0, balance: 2695000}
+    - {rowId: bank_statement_row_adv5_7, date: '2026-06-15', description: customer payment, credit: 386000, debit: 0, balance: 3081000}
   gstReturns:
-  - rowId: gst_return_row_adv5_0
-    period: 2026-01
-    salesReported: 375528.35
-    taxPaid: 67595.1
-    status: NOT_FILED
-  - rowId: gst_return_row_adv5_1
-    period: 2026-02
-    salesReported: 373392.17
-    taxPaid: 67210.59
-    status: FILED
-  - rowId: gst_return_row_adv5_2
-    period: 2026-03
-    salesReported: 386515.3
-    taxPaid: 69572.75
-    status: FILED
-  - rowId: gst_return_row_adv5_3
-    period: 2026-04
-    salesReported: 382431.88
-    taxPaid: 68837.74
-    status: FILED
-  - rowId: gst_return_row_adv5_4
-    period: 2026-05
-    salesReported: 375947.28
-    taxPaid: 67670.51
-    status: FILED
-  - rowId: gst_return_row_adv5_5
-    period: 2026-06
-    salesReported: 378672.72
-    taxPaid: 68161.09
-    status: FILED
+    - {rowId: gst_return_row_adv5_0, period: '2025-11', salesReported: 380000, taxPaid: 68400, status: FILED}
+    - {rowId: gst_return_row_adv5_1, period: '2025-12', salesReported: 392000, taxPaid: 70560, status: FILED}
+    - {rowId: gst_return_row_adv5_2, period: '2026-01', salesReported: 385000, taxPaid: 69300, status: FILED}
+    - {rowId: gst_return_row_adv5_3, period: '2026-02', salesReported: 390000, taxPaid: 70200, status: FILED}
+    - {rowId: gst_return_row_adv5_4, period: '2026-03', salesReported: 378000, taxPaid: 68040, status: FILED}
+    - {rowId: gst_return_row_adv5_5, period: '2026-04', salesReported: 388000, taxPaid: 69840, status: FILED}
+    - {rowId: gst_return_row_adv5_6, period: '2026-05', salesReported: 382000, taxPaid: 68760, status: FILED}
+    - {rowId: gst_return_row_adv5_7, period: '2026-06', salesReported: 386000, taxPaid: 69480, status: NOT_FILED}
   loanRequest:
-    amount: 1140000
+    amount: 1500000
     tenureMonths: 24
     purpose: working capital

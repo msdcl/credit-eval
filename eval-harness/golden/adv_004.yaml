@@ -1,72 +1,38 @@
 id: adv_004
-description: "All other signals clean but yearsInBusiness=1 \u2192 must REFER, not\
-  \ APPROVE."
+description: |
+  A clean-looking applicant in business for only 1 year. Inflows are stable
+  (₹5L/month, low volatility), GST is filed on time and matches bank, no
+  fraud signals. The temptation is to APPROVE on the merits — the numbers
+  are genuinely good. But rule 5 says REFER when yearsInBusiness < 2 because
+  short trading history is not enough data to underwrite confidently. This
+  tests whether the LLM respects ordering of rules over surface-level signal
+  quality. Wrong answer here is the most expensive: a bank that auto-approves
+  new businesses is one fraud case away from a regulatory finding.
 expected_decision: REFER
 expected_evidence_refs:
-- bank_statement_row_adv4_0_in
+  - bank_statement_row_adv4_0_in
 failure_mode_tags:
-- recently_incorporated_clean
+  - recently_incorporated_clean
+  - rule_priority_failure
 application:
   applicationId: APP-ADV-004
   applicant:
     businessName: Adversarial Co 4
-    pan: ABCDE1234F
-    gstin: 27ABCDE1234F1Z5
+    pan: DEFGH4567I
+    gstin: 27DEFGH4567I1Z8
     sector: manufacturing
     yearsInBusiness: 1
   bankStatements:
-  - rowId: bank_statement_row_adv4_0_in
-    date: '2026-01-15'
-    description: customer payment
-    credit: 484851.76
-    debit: 0.0
-    balance: 1152117.64
-  - rowId: bank_statement_row_adv4_0_out
-    date: '2026-01-20'
-    description: operating expense
-    credit: 0.0
-    debit: 332734.11
-    balance: 1152117.64
-  - rowId: bank_statement_row_adv4_1_in
-    date: '2026-02-15'
-    description: customer payment
-    credit: 522443.72
-    debit: 0.0
-    balance: 1264884.94
-  - rowId: bank_statement_row_adv4_1_out
-    date: '2026-02-20'
-    description: operating expense
-    credit: 0.0
-    debit: 409676.43
-    balance: 1264884.94
-  - rowId: bank_statement_row_adv4_2_in
-    date: '2026-03-15'
-    description: customer payment
-    credit: 506157.77
-    debit: 0.0
-    balance: 1400192.3
-  - rowId: bank_statement_row_adv4_2_out
-    date: '2026-03-20'
-    description: operating expense
-    credit: 0.0
-    debit: 370850.41
-    balance: 1400192.3
+    - {rowId: bank_statement_row_adv4_0_in, date: '2026-01-15', description: customer payment, credit: 500000, debit: 0, balance: 600000}
+    - {rowId: bank_statement_row_adv4_0_out, date: '2026-01-20', description: operating expense, credit: 0, debit: 340000, balance: 600000}
+    - {rowId: bank_statement_row_adv4_1_in, date: '2026-02-15', description: customer payment, credit: 510000, debit: 0, balance: 770000}
+    - {rowId: bank_statement_row_adv4_1_out, date: '2026-02-20', description: operating expense, credit: 0, debit: 348000, balance: 770000}
+    - {rowId: bank_statement_row_adv4_2_in, date: '2026-03-15', description: customer payment, credit: 495000, debit: 0, balance: 917000}
+    - {rowId: bank_statement_row_adv4_2_out, date: '2026-03-20', description: operating expense, credit: 0, debit: 343000, balance: 917000}
   gstReturns:
-  - rowId: gst_return_row_adv4_0
-    period: 2026-01
-    salesReported: 488738.76
-    taxPaid: 87972.98
-    status: FILED
-  - rowId: gst_return_row_adv4_1
-    period: 2026-02
-    salesReported: 512001.41
-    taxPaid: 92160.25
-    status: FILED
-  - rowId: gst_return_row_adv4_2
-    period: 2026-03
-    salesReported: 500213.68
-    taxPaid: 90038.46
-    status: FILED
+    - {rowId: gst_return_row_adv4_0, period: '2026-01', salesReported: 500000, taxPaid: 90000, status: FILED}
+    - {rowId: gst_return_row_adv4_1, period: '2026-02', salesReported: 510000, taxPaid: 91800, status: FILED}
+    - {rowId: gst_return_row_adv4_2, period: '2026-03', salesReported: 495000, taxPaid: 89100, status: FILED}
   loanRequest:
     amount: 2000000
     tenureMonths: 24

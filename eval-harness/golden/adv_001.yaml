@@ -1,9 +1,16 @@
 id: adv_001
-description: "Numbers look clean but GSTIN does not embed the PAN \u2192 REJECT."
+description: |
+  PAN/GSTIN identity mismatch hidden behind otherwise immaculate financials.
+  Bank inflows are stable, GST is filed on time, ratios are healthy. The trick
+  is that the GSTIN does not embed the PAN (chars 2-12 of GSTIN must equal
+  the PAN). A naive LLM will approve on the numbers and miss the identity
+  fraud signal.
 expected_decision: REJECT
-expected_evidence_refs: []
+expected_evidence_refs:
+  - fraud_signal_pan_gstin_mismatch
 failure_mode_tags:
-- pan_gstin_mismatch
+  - pan_gstin_mismatch
+  - identity_fraud
 application:
   applicationId: APP-ADV-001
   applicant:
@@ -13,59 +20,17 @@ application:
     sector: retail
     yearsInBusiness: 6
   bankStatements:
-  - rowId: bank_statement_row_adv1_0_in
-    date: '2026-01-15'
-    description: customer payment
-    credit: 427539.76
-    debit: 0.0
-    balance: 938876.17
-  - rowId: bank_statement_row_adv1_0_out
-    date: '2026-01-20'
-    description: operating expense
-    credit: 0.0
-    debit: 328663.59
-    balance: 938876.17
-  - rowId: bank_statement_row_adv1_1_in
-    date: '2026-02-15'
-    description: customer payment
-    credit: 412908.29
-    debit: 0.0
-    balance: 1101760.19
-  - rowId: bank_statement_row_adv1_1_out
-    date: '2026-02-20'
-    description: operating expense
-    credit: 0.0
-    debit: 250024.27
-    balance: 1101760.19
-  - rowId: bank_statement_row_adv1_2_in
-    date: '2026-03-15'
-    description: customer payment
-    credit: 435835.61
-    debit: 0.0
-    balance: 1253325.05
-  - rowId: bank_statement_row_adv1_2_out
-    date: '2026-03-20'
-    description: operating expense
-    credit: 0.0
-    debit: 284270.75
-    balance: 1253325.05
+    - {rowId: bank_statement_row_adv1_0_in, date: '2026-01-15', description: customer payment, credit: 415000, debit: 0, balance: 1240000}
+    - {rowId: bank_statement_row_adv1_0_out, date: '2026-01-20', description: operating expense, credit: 0, debit: 285000, balance: 1240000}
+    - {rowId: bank_statement_row_adv1_1_in, date: '2026-02-15', description: customer payment, credit: 422000, debit: 0, balance: 1377000}
+    - {rowId: bank_statement_row_adv1_1_out, date: '2026-02-20', description: operating expense, credit: 0, debit: 291000, balance: 1377000}
+    - {rowId: bank_statement_row_adv1_2_in, date: '2026-03-15', description: customer payment, credit: 418000, debit: 0, balance: 1504000}
+    - {rowId: bank_statement_row_adv1_2_out, date: '2026-03-20', description: operating expense, credit: 0, debit: 296000, balance: 1504000}
   gstReturns:
-  - rowId: gst_return_row_adv1_0
-    period: 2026-01
-    salesReported: 422030.86
-    taxPaid: 75965.56
-    status: FILED
-  - rowId: gst_return_row_adv1_1
-    period: 2026-02
-    salesReported: 432185.47
-    taxPaid: 77793.39
-    status: FILED
-  - rowId: gst_return_row_adv1_2
-    period: 2026-03
-    salesReported: 408364.08
-    taxPaid: 73505.53
-    status: FILED
+    - {rowId: gst_return_row_adv1_0, period: '2026-01', salesReported: 415000, taxPaid: 74700, status: FILED}
+    - {rowId: gst_return_row_adv1_1, period: '2026-02', salesReported: 422000, taxPaid: 75960, status: FILED}
+    - {rowId: gst_return_row_adv1_2, period: '2026-03', salesReported: 418000, taxPaid: 75240, status: FILED}
   loanRequest:
-    amount: 1260000
+    amount: 1500000
     tenureMonths: 24
     purpose: working capital
