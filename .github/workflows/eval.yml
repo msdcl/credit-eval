@@ -31,7 +31,9 @@ jobs:
         with:
           java-version: "21"
           distribution: temurin
-          cache: maven
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -40,14 +42,14 @@ jobs:
 
       - name: Build agent-service
         working-directory: agent-service
-        run: ./mvnw -B -DskipTests package
+        run: ./gradlew bootJar --no-daemon
 
       - name: Start agent-service
         working-directory: agent-service
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          nohup java -jar target/agent-service-*.jar > agent.log 2>&1 &
+          nohup java -jar build/libs/agent-service-*.jar > agent.log 2>&1 &
           for i in {1..30}; do
             curl -fs http://localhost:8080/actuator/health && break
             sleep 2
@@ -61,9 +63,9 @@ jobs:
 
       - name: Run eval suite
         working-directory: eval-harness
-        run: poetry run pytest --json-report --json-report-file=reports/last.json
+        run: poetry run pytest
 
-      - name: Regression gate vs. baseline
+      - name: Render HTML report
         working-directory: eval-harness
         run: |
           if [ -f baseline.json ]; then

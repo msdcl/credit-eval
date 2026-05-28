@@ -1,12 +1,15 @@
 # Java
-target/
 *.class
-*.jar
-*.war
-.mvn/
-!.mvn/wrapper/maven-wrapper.jar
+
+# Gradle
+build/
+.gradle/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
 .idea/
 *.iml
+.vscode/
 
 # Python
 __pycache__/
@@ -15,8 +18,6 @@ __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
-dist/
-build/
 *.egg-info/
 
 # Env / secrets

@@ -249,10 +249,10 @@ See [`docs/architecture.md`](docs/architecture.md) for the longer-form HLD.
 docker-compose up -d
 
 # 2. Start the agent service (port 8080)
-cd agent-service && ./mvnw spring-boot:run
+cd agent-service && ./gradlew bootRun
 
 # 3. Start the ledger service (port 8081)
-cd ledger-service && ./mvnw spring-boot:run
+cd ledger-service && ./gradlew bootRun
 
 # 4. Hit the agent with a sample application
 curl -X POST http://localhost:8080/underwrite \
