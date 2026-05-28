@@ -1,0 +1,89 @@
+id: refer_007
+description: "Volatility 0.3-0.5 \u2192 REFER for human review."
+expected_decision: REFER
+expected_evidence_refs:
+- bank_statement_row_f7_0_in
+failure_mode_tags:
+- moderate_volatility
+application:
+  applicationId: APP-REFER-007
+  applicant:
+    businessName: Refer Co 7
+    pan: ABCDE1234F
+    gstin: 27ABCDE1234F1Z5
+    sector: construction
+    yearsInBusiness: 4
+  bankStatements:
+  - rowId: bank_statement_row_f7_0_in
+    date: '2026-01-15'
+    description: customer payment
+    credit: 511658.76
+    debit: 0.0
+    balance: 865176.96
+  - rowId: bank_statement_row_f7_0_out
+    date: '2026-01-20'
+    description: operating expense
+    credit: 0.0
+    debit: 406481.8
+    balance: 865176.96
+  - rowId: bank_statement_row_f7_1_in
+    date: '2026-02-15'
+    description: customer payment
+    credit: 240128.04
+    debit: 0.0
+    balance: 944044.17
+  - rowId: bank_statement_row_f7_1_out
+    date: '2026-02-20'
+    description: operating expense
+    credit: 0.0
+    debit: 161260.83
+    balance: 944044.17
+  - rowId: bank_statement_row_f7_2_in
+    date: '2026-03-15'
+    description: customer payment
+    credit: 435348.27
+    debit: 0.0
+    balance: 1060113.81
+  - rowId: bank_statement_row_f7_2_out
+    date: '2026-03-20'
+    description: operating expense
+    credit: 0.0
+    debit: 319278.63
+    balance: 1060113.81
+  - rowId: bank_statement_row_f7_3_in
+    date: '2026-04-15'
+    description: customer payment
+    credit: 335518.3
+    debit: 0.0
+    balance: 1156750.9
+  - rowId: bank_statement_row_f7_3_out
+    date: '2026-04-20'
+    description: operating expense
+    credit: 0.0
+    debit: 238881.22
+    balance: 1156750.9
+  gstReturns:
+  - rowId: gst_return_row_f7_0
+    period: 2026-01
+    salesReported: 388543.45
+    taxPaid: 69937.82
+    status: FILED
+  - rowId: gst_return_row_f7_1
+    period: 2026-02
+    salesReported: 390803.48
+    taxPaid: 70344.63
+    status: FILED
+  - rowId: gst_return_row_f7_2
+    period: 2026-03
+    salesReported: 385688.09
+    taxPaid: 69423.86
+    status: FILED
+  - rowId: gst_return_row_f7_3
+    period: 2026-04
+    salesReported: 389707.42
+    taxPaid: 70147.33
+    status: FILED
+  loanRequest:
+    amount: 1140000
+    tenureMonths: 24
+    purpose: working capital

@@ -1,0 +1,73 @@
+id: refer_010
+description: "Bank/GST ratio in (1.2, 2.0) \u2192 REFER for human review."
+expected_decision: REFER
+expected_evidence_refs:
+- bank_statement_row_f10_0_in
+- gst_return_row_f10_0
+failure_mode_tags:
+- borderline_bank_gst_ratio
+application:
+  applicationId: APP-REFER-010
+  applicant:
+    businessName: Refer Co 10
+    pan: ABCDE1234F
+    gstin: 27ABCDE1234F1Z5
+    sector: agriculture
+    yearsInBusiness: 5
+  bankStatements:
+  - rowId: bank_statement_row_f10_0_in
+    date: '2026-01-15'
+    description: customer payment
+    credit: 429705.84
+    debit: 0.0
+    balance: 952724.03
+  - rowId: bank_statement_row_f10_0_out
+    date: '2026-01-20'
+    description: operating expense
+    credit: 0.0
+    debit: 276981.82
+    balance: 952724.03
+  - rowId: bank_statement_row_f10_1_in
+    date: '2026-02-15'
+    description: customer payment
+    credit: 412802.65
+    debit: 0.0
+    balance: 1084947.53
+  - rowId: bank_statement_row_f10_1_out
+    date: '2026-02-20'
+    description: operating expense
+    credit: 0.0
+    debit: 280579.16
+    balance: 1084947.53
+  - rowId: bank_statement_row_f10_2_in
+    date: '2026-03-15'
+    description: customer payment
+    credit: 382288.24
+    debit: 0.0
+    balance: 1232555.08
+  - rowId: bank_statement_row_f10_2_out
+    date: '2026-03-20'
+    description: operating expense
+    credit: 0.0
+    debit: 234680.69
+    balance: 1232555.08
+  gstReturns:
+  - rowId: gst_return_row_f10_0
+    period: 2026-01
+    salesReported: 284591.89
+    taxPaid: 51226.54
+    status: FILED
+  - rowId: gst_return_row_f10_1
+    period: 2026-02
+    salesReported: 277499.25
+    taxPaid: 49949.87
+    status: FILED
+  - rowId: gst_return_row_f10_2
+    period: 2026-03
+    salesReported: 280158.02
+    taxPaid: 50428.44
+    status: FILED
+  loanRequest:
+    amount: 1200000
+    tenureMonths: 24
+    purpose: working capital

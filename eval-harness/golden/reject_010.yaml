@@ -1,0 +1,72 @@
+id: reject_010
+description: "Cash-flow volatility > 0.5 \u2192 REJECT."
+expected_decision: REJECT
+expected_evidence_refs:
+- bank_statement_row_r10_0_in
+failure_mode_tags:
+- high_volatility
+application:
+  applicationId: APP-REJECT-010
+  applicant:
+    businessName: Reject Co 10
+    pan: ABCDE1234F
+    gstin: 27ABCDE1234F1Z5
+    sector: retail
+    yearsInBusiness: 5
+  bankStatements:
+  - rowId: bank_statement_row_r10_0_in
+    date: '2026-01-15'
+    description: customer payment
+    credit: 105434.66
+    debit: 0.0
+    balance: 840445.09
+  - rowId: bank_statement_row_r10_0_out
+    date: '2026-01-20'
+    description: operating expense
+    credit: 0.0
+    debit: 64989.58
+    balance: 840445.09
+  - rowId: bank_statement_row_r10_1_in
+    date: '2026-02-15'
+    description: customer payment
+    credit: 500718.83
+    debit: 0.0
+    balance: 984128.66
+  - rowId: bank_statement_row_r10_1_out
+    date: '2026-02-20'
+    description: operating expense
+    credit: 0.0
+    debit: 357035.25
+    balance: 984128.66
+  - rowId: bank_statement_row_r10_2_in
+    date: '2026-03-15'
+    description: customer payment
+    credit: 282476.7
+    debit: 0.0
+    balance: 1082387.3
+  - rowId: bank_statement_row_r10_2_out
+    date: '2026-03-20'
+    description: operating expense
+    credit: 0.0
+    debit: 184218.07
+    balance: 1082387.3
+  gstReturns:
+  - rowId: gst_return_row_r10_0
+    period: 2026-01
+    salesReported: 404073.42
+    taxPaid: 72733.22
+    status: FILED
+  - rowId: gst_return_row_r10_1
+    period: 2026-02
+    salesReported: 395540.41
+    taxPaid: 71197.27
+    status: FILED
+  - rowId: gst_return_row_r10_2
+    period: 2026-03
+    salesReported: 394374.75
+    taxPaid: 70987.45
+    status: FILED
+  loanRequest:
+    amount: 1200000
+    tenureMonths: 24
+    purpose: working capital

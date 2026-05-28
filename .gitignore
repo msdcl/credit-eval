@@ -1,0 +1,37 @@
+# Java
+target/
+*.class
+*.jar
+*.war
+.mvn/
+!.mvn/wrapper/maven-wrapper.jar
+.idea/
+*.iml
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Env / secrets
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Eval artifacts
+eval-harness/reports/*.html
+eval-harness/reports/*.json
+!eval-harness/reports/.gitkeep
+
+# Logs
+*.log
+logs/

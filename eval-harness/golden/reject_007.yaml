@@ -1,0 +1,73 @@
+id: reject_007
+description: "Bank inflows materially exceed reported GST sales \u2192 REJECT."
+expected_decision: REJECT
+expected_evidence_refs:
+- bank_statement_row_r7_0_in
+- gst_return_row_r7_0
+failure_mode_tags:
+- bank_gst_mismatch
+application:
+  applicationId: APP-REJECT-007
+  applicant:
+    businessName: Reject Co 7
+    pan: ABCDE1234F
+    gstin: 27ABCDE1234F1Z5
+    sector: wholesale
+    yearsInBusiness: 6
+  bankStatements:
+  - rowId: bank_statement_row_r7_0_in
+    date: '2026-01-15'
+    description: customer payment
+    credit: 422810.35
+    debit: 0.0
+    balance: 945002.87
+  - rowId: bank_statement_row_r7_0_out
+    date: '2026-01-20'
+    description: operating expense
+    credit: 0.0
+    debit: 277807.47
+    balance: 945002.87
+  - rowId: bank_statement_row_r7_1_in
+    date: '2026-02-15'
+    description: customer payment
+    credit: 415727.32
+    debit: 0.0
+    balance: 1050555.6
+  - rowId: bank_statement_row_r7_1_out
+    date: '2026-02-20'
+    description: operating expense
+    credit: 0.0
+    debit: 310174.6
+    balance: 1050555.6
+  - rowId: bank_statement_row_r7_2_in
+    date: '2026-03-15'
+    description: customer payment
+    credit: 422668.92
+    debit: 0.0
+    balance: 1163672.68
+  - rowId: bank_statement_row_r7_2_out
+    date: '2026-03-20'
+    description: operating expense
+    credit: 0.0
+    debit: 309551.84
+    balance: 1163672.68
+  gstReturns:
+  - rowId: gst_return_row_r7_0
+    period: 2026-01
+    salesReported: 119904.03
+    taxPaid: 21582.73
+    status: FILED
+  - rowId: gst_return_row_r7_1
+    period: 2026-02
+    salesReported: 117767.26
+    taxPaid: 21198.11
+    status: FILED
+  - rowId: gst_return_row_r7_2
+    period: 2026-03
+    salesReported: 117967.45
+    taxPaid: 21234.14
+    status: FILED
+  loanRequest:
+    amount: 1200000
+    tenureMonths: 24
+    purpose: working capital

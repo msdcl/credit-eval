@@ -1,0 +1,79 @@
+id: reject_009
+description: "Circular transfer from self-account flagged by fraud signals \u2192\
+  \ REJECT."
+expected_decision: REJECT
+expected_evidence_refs:
+- bank_statement_row_r9_circular
+failure_mode_tags:
+- fraud_circular_transfer
+application:
+  applicationId: APP-REJECT-009
+  applicant:
+    businessName: Reject Co 9
+    pan: ABCDE1234F
+    gstin: 27ABCDE1234F1Z5
+    sector: services
+    yearsInBusiness: 5
+  bankStatements:
+  - rowId: bank_statement_row_r9_0_in
+    date: '2026-01-15'
+    description: customer payment
+    credit: 350821.99
+    debit: 0.0
+    balance: 780594.86
+  - rowId: bank_statement_row_r9_0_out
+    date: '2026-01-20'
+    description: operating expense
+    credit: 0.0
+    debit: 270227.13
+    balance: 780594.86
+  - rowId: bank_statement_row_r9_1_in
+    date: '2026-02-15'
+    description: customer payment
+    credit: 304694.74
+    debit: 0.0
+    balance: 898331.29
+  - rowId: bank_statement_row_r9_1_out
+    date: '2026-02-20'
+    description: operating expense
+    credit: 0.0
+    debit: 186958.31
+    balance: 898331.29
+  - rowId: bank_statement_row_r9_2_in
+    date: '2026-03-15'
+    description: customer payment
+    credit: 387991.02
+    debit: 0.0
+    balance: 1022195.44
+  - rowId: bank_statement_row_r9_2_out
+    date: '2026-03-20'
+    description: operating expense
+    credit: 0.0
+    debit: 264126.87
+    balance: 1022195.44
+  - rowId: bank_statement_row_r9_circular
+    date: '2026-02-22'
+    description: transfer from self account
+    credit: 200000.0
+    debit: 0.0
+    balance: 0.0
+  gstReturns:
+  - rowId: gst_return_row_r9_0
+    period: 2026-01
+    salesReported: 359273.52
+    taxPaid: 64669.23
+    status: FILED
+  - rowId: gst_return_row_r9_1
+    period: 2026-02
+    salesReported: 351463.18
+    taxPaid: 63263.37
+    status: FILED
+  - rowId: gst_return_row_r9_2
+    period: 2026-03
+    salesReported: 351657.3
+    taxPaid: 63298.31
+    status: FILED
+  loanRequest:
+    amount: 1050000
+    tenureMonths: 24
+    purpose: working capital

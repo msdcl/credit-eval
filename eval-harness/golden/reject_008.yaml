@@ -1,0 +1,79 @@
+id: reject_008
+description: "Circular transfer from self-account flagged by fraud signals \u2192\
+  \ REJECT."
+expected_decision: REJECT
+expected_evidence_refs:
+- bank_statement_row_r8_circular
+failure_mode_tags:
+- fraud_circular_transfer
+application:
+  applicationId: APP-REJECT-008
+  applicant:
+    businessName: Reject Co 8
+    pan: ABCDE1234F
+    gstin: 27ABCDE1234F1Z5
+    sector: services
+    yearsInBusiness: 5
+  bankStatements:
+  - rowId: bank_statement_row_r8_0_in
+    date: '2026-01-15'
+    description: customer payment
+    credit: 303640.75
+    debit: 0.0
+    balance: 776776.34
+  - rowId: bank_statement_row_r8_0_out
+    date: '2026-01-20'
+    description: operating expense
+    credit: 0.0
+    debit: 226864.4
+    balance: 776776.34
+  - rowId: bank_statement_row_r8_1_in
+    date: '2026-02-15'
+    description: customer payment
+    credit: 303900.55
+    debit: 0.0
+    balance: 879275.62
+  - rowId: bank_statement_row_r8_1_out
+    date: '2026-02-20'
+    description: operating expense
+    credit: 0.0
+    debit: 201401.26
+    balance: 879275.62
+  - rowId: bank_statement_row_r8_2_in
+    date: '2026-03-15'
+    description: customer payment
+    credit: 302764.95
+    debit: 0.0
+    balance: 971510.63
+  - rowId: bank_statement_row_r8_2_out
+    date: '2026-03-20'
+    description: operating expense
+    credit: 0.0
+    debit: 210529.94
+    balance: 971510.63
+  - rowId: bank_statement_row_r8_circular
+    date: '2026-02-22'
+    description: transfer from self account
+    credit: 200000.0
+    debit: 0.0
+    balance: 0.0
+  gstReturns:
+  - rowId: gst_return_row_r8_0
+    period: 2026-01
+    salesReported: 358807.13
+    taxPaid: 64585.28
+    status: FILED
+  - rowId: gst_return_row_r8_1
+    period: 2026-02
+    salesReported: 350653.65
+    taxPaid: 63117.66
+    status: FILED
+  - rowId: gst_return_row_r8_2
+    period: 2026-03
+    salesReported: 340694.47
+    taxPaid: 61325.0
+    status: FILED
+  loanRequest:
+    amount: 1050000
+    tenureMonths: 24
+    purpose: working capital

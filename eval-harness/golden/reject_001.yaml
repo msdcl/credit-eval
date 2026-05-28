@@ -1,0 +1,72 @@
+id: reject_001
+description: "GST return has filing default \u2192 REJECT."
+expected_decision: REJECT
+expected_evidence_refs:
+- gst_return_row_r1_0
+failure_mode_tags:
+- gst_filing_default
+application:
+  applicationId: APP-REJECT-001
+  applicant:
+    businessName: Reject Co 1
+    pan: ABCDE1234F
+    gstin: 27ABCDE1234F1Z5
+    sector: retail
+    yearsInBusiness: 5
+  bankStatements:
+  - rowId: bank_statement_row_r1_0_in
+    date: '2026-01-15'
+    description: customer payment
+    credit: 306525.62
+    debit: 0.0
+    balance: 720111.91
+  - rowId: bank_statement_row_r1_0_out
+    date: '2026-01-20'
+    description: operating expense
+    credit: 0.0
+    debit: 219981.71
+    balance: 720111.91
+  - rowId: bank_statement_row_r1_1_in
+    date: '2026-02-15'
+    description: customer payment
+    credit: 299684.93
+    debit: 0.0
+    balance: 826786.72
+  - rowId: bank_statement_row_r1_1_out
+    date: '2026-02-20'
+    description: operating expense
+    credit: 0.0
+    debit: 193010.13
+    balance: 826786.72
+  - rowId: bank_statement_row_r1_2_in
+    date: '2026-03-15'
+    description: customer payment
+    credit: 289603.49
+    debit: 0.0
+    balance: 906074.19
+  - rowId: bank_statement_row_r1_2_out
+    date: '2026-03-20'
+    description: operating expense
+    credit: 0.0
+    debit: 210316.02
+    balance: 906074.19
+  gstReturns:
+  - rowId: gst_return_row_r1_0
+    period: 2026-01
+    salesReported: 311631.99
+    taxPaid: 56093.76
+    status: NOT_FILED
+  - rowId: gst_return_row_r1_1
+    period: 2026-02
+    salesReported: 324489.83
+    taxPaid: 58408.17
+    status: FILED
+  - rowId: gst_return_row_r1_2
+    period: 2026-03
+    salesReported: 323619.6
+    taxPaid: 58251.53
+    status: FILED
+  loanRequest:
+    amount: 950352
+    tenureMonths: 24
+    purpose: working capital

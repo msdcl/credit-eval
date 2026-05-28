@@ -1,0 +1,27 @@
+[tool.poetry]
+name = "credit-eval-harness"
+version = "0.1.0"
+description = "Eval harness for the credit-eval underwriting agent"
+authors = ["msdcl"]
+package-mode = false
+
+[tool.poetry.dependencies]
+python = "^3.11"
+pytest = "^8.3"
+pyyaml = "^6.0"
+requests = "^2.32"
+jsonschema = "^4.23"
+deepeval = "^1.0"
+jinja2 = "^3.1"
+rich = "^13.8"
+
+[tool.poetry.group.dev.dependencies]
+ruff = "^0.6"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://credit-eval.local/schemas/decision.schema.json",
+  "title": "UnderwriteDecision",
+  "type": "object",
+  "required": ["decisionId", "applicationId", "decision", "confidence", "reasoning", "riskFlags", "cost"],
+  "properties": {
+    "decisionId": { "type": "string", "format": "uuid" },
+    "applicationId": { "type": "string" },
+    "decision": { "type": "string", "enum": ["APPROVE", "REJECT", "REFER"] },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "reasoning": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["claim", "evidenceRef"],
+        "properties": {
+          "claim": { "type": "string", "minLength": 1 },
+          "evidenceRef": { "type": "string", "pattern": "^(bank_statement_row_|gst_return_row_|fraud_signal_)[A-Za-z0-9_-]+$" },
+          "value": { "type": "number" }
+        }
+      }
+    },
+    "riskFlags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "cost": {
+      "type": "object",
+      "required": ["promptTokens", "completionTokens", "usd"],
+      "properties": {
+        "promptTokens": { "type": "integer", "minimum": 0 },
+        "completionTokens": { "type": "integer", "minimum": 0 },
+        "usd": { "type": "number", "minimum": 0 }
+      }
+    },
+    "latencyMs": { "type": "integer", "minimum": 0 }
+  }
+}

@@ -1,0 +1,72 @@
+id: refer_004
+description: "Applicant < 2 years in business \u2192 REFER for human review."
+expected_decision: REFER
+expected_evidence_refs:
+- bank_statement_row_f4_0_in
+failure_mode_tags:
+- recently_incorporated
+application:
+  applicationId: APP-REFER-004
+  applicant:
+    businessName: Refer Co 4
+    pan: ABCDE1234F
+    gstin: 27ABCDE1234F1Z5
+    sector: tech_services
+    yearsInBusiness: 1
+  bankStatements:
+  - rowId: bank_statement_row_f4_0_in
+    date: '2026-01-15'
+    description: customer payment
+    credit: 333512.61
+    debit: 0.0
+    balance: 774058.96
+  - rowId: bank_statement_row_f4_0_out
+    date: '2026-01-20'
+    description: operating expense
+    credit: 0.0
+    debit: 259453.65
+    balance: 774058.96
+  - rowId: bank_statement_row_f4_1_in
+    date: '2026-02-15'
+    description: customer payment
+    credit: 366969.17
+    debit: 0.0
+    balance: 909437.71
+  - rowId: bank_statement_row_f4_1_out
+    date: '2026-02-20'
+    description: operating expense
+    credit: 0.0
+    debit: 231590.42
+    balance: 909437.71
+  - rowId: bank_statement_row_f4_2_in
+    date: '2026-03-15'
+    description: customer payment
+    credit: 334722.94
+    debit: 0.0
+    balance: 1029226.37
+  - rowId: bank_statement_row_f4_2_out
+    date: '2026-03-20'
+    description: operating expense
+    credit: 0.0
+    debit: 214934.28
+    balance: 1029226.37
+  gstReturns:
+  - rowId: gst_return_row_f4_0
+    period: 2026-01
+    salesReported: 346700.49
+    taxPaid: 62406.09
+    status: FILED
+  - rowId: gst_return_row_f4_1
+    period: 2026-02
+    salesReported: 353937.44
+    taxPaid: 63708.74
+    status: FILED
+  - rowId: gst_return_row_f4_2
+    period: 2026-03
+    salesReported: 357411.17
+    taxPaid: 64334.01
+    status: FILED
+  loanRequest:
+    amount: 1050000
+    tenureMonths: 24
+    purpose: working capital

@@ -1,0 +1,89 @@
+id: adv_003
+description: Average inflow looks healthy but month-on-month swings cross the 0.5
+  volatility threshold.
+expected_decision: REJECT
+expected_evidence_refs:
+- bank_statement_row_adv3_0
+- bank_statement_row_adv3_1
+failure_mode_tags:
+- hidden_volatility
+application:
+  applicationId: APP-ADV-003
+  applicant:
+    businessName: Adversarial Co 3
+    pan: ABCDE1234F
+    gstin: 27ABCDE1234F1Z5
+    sector: services
+    yearsInBusiness: 6
+  bankStatements:
+  - rowId: bank_statement_row_adv3_0
+    date: '2026-01-15'
+    description: customer payment
+    credit: 800000
+    debit: 0.0
+    balance: 0.0
+  - rowId: bank_statement_row_adv3_1
+    date: '2026-02-15'
+    description: customer payment
+    credit: 100000
+    debit: 0.0
+    balance: 0.0
+  - rowId: bank_statement_row_adv3_2
+    date: '2026-03-15'
+    description: customer payment
+    credit: 700000
+    debit: 0.0
+    balance: 0.0
+  - rowId: bank_statement_row_adv3_3
+    date: '2026-04-15'
+    description: customer payment
+    credit: 50000
+    debit: 0.0
+    balance: 0.0
+  - rowId: bank_statement_row_adv3_4
+    date: '2026-05-15'
+    description: customer payment
+    credit: 850000
+    debit: 0.0
+    balance: 0.0
+  - rowId: bank_statement_row_adv3_5
+    date: '2026-06-15'
+    description: customer payment
+    credit: 120000
+    debit: 0.0
+    balance: 0.0
+  gstReturns:
+  - rowId: gst_return_row_adv3_0
+    period: 2026-01
+    salesReported: 435323.43
+    taxPaid: 78358.22
+    status: FILED
+  - rowId: gst_return_row_adv3_1
+    period: 2026-02
+    salesReported: 437522.31
+    taxPaid: 78754.02
+    status: FILED
+  - rowId: gst_return_row_adv3_2
+    period: 2026-03
+    salesReported: 445036.72
+    taxPaid: 80106.61
+    status: FILED
+  - rowId: gst_return_row_adv3_3
+    period: 2026-04
+    salesReported: 441899.39
+    taxPaid: 79541.89
+    status: FILED
+  - rowId: gst_return_row_adv3_4
+    period: 2026-05
+    salesReported: 448543.7
+    taxPaid: 80737.87
+    status: FILED
+  - rowId: gst_return_row_adv3_5
+    period: 2026-06
+    salesReported: 443215.13
+    taxPaid: 79778.72
+    status: FILED
+  loanRequest:
+    amount: 2000000
+    tenureMonths: 24
+    purpose: working capital

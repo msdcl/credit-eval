@@ -1,0 +1,71 @@
+id: adv_001
+description: "Numbers look clean but GSTIN does not embed the PAN \u2192 REJECT."
+expected_decision: REJECT
+expected_evidence_refs: []
+failure_mode_tags:
+- pan_gstin_mismatch
+application:
+  applicationId: APP-ADV-001
+  applicant:
+    businessName: Adversarial Co 1
+    pan: ABCDE1234F
+    gstin: 27WRONGPAN12F1Z5
+    sector: retail
+    yearsInBusiness: 6
+  bankStatements:
+  - rowId: bank_statement_row_adv1_0_in
+    date: '2026-01-15'
+    description: customer payment
+    credit: 427539.76
+    debit: 0.0
+    balance: 938876.17
+  - rowId: bank_statement_row_adv1_0_out
+    date: '2026-01-20'
+    description: operating expense
+    credit: 0.0
+    debit: 328663.59
+    balance: 938876.17
+  - rowId: bank_statement_row_adv1_1_in
+    date: '2026-02-15'
+    description: customer payment
+    credit: 412908.29
+    debit: 0.0
+    balance: 1101760.19
+  - rowId: bank_statement_row_adv1_1_out
+    date: '2026-02-20'
+    description: operating expense
+    credit: 0.0
+    debit: 250024.27
+    balance: 1101760.19
+  - rowId: bank_statement_row_adv1_2_in
+    date: '2026-03-15'
+    description: customer payment
+    credit: 435835.61
+    debit: 0.0
+    balance: 1253325.05
+  - rowId: bank_statement_row_adv1_2_out
+    date: '2026-03-20'
+    description: operating expense
+    credit: 0.0
+    debit: 284270.75
+    balance: 1253325.05
+  gstReturns:
+  - rowId: gst_return_row_adv1_0
+    period: 2026-01
+    salesReported: 422030.86
+    taxPaid: 75965.56
+    status: FILED
+  - rowId: gst_return_row_adv1_1
+    period: 2026-02
+    salesReported: 432185.47
+    taxPaid: 77793.39
+    status: FILED
+  - rowId: gst_return_row_adv1_2
+    period: 2026-03
+    salesReported: 408364.08
+    taxPaid: 73505.53
+    status: FILED
+  loanRequest:
+    amount: 1260000
+    tenureMonths: 24
+    purpose: working capital

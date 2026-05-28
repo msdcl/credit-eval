@@ -1,0 +1,80 @@
+name: eval-regression-gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: crediteval
+          POSTGRES_PASSWORD: crediteval
+          POSTGRES_DB: crediteval
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: temurin
+          cache: maven
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build agent-service
+        working-directory: agent-service
+        run: ./mvnw -B -DskipTests package
+
+      - name: Start agent-service
+        working-directory: agent-service
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          nohup java -jar target/agent-service-*.jar > agent.log 2>&1 &
+          for i in {1..30}; do
+            curl -fs http://localhost:8080/actuator/health && break
+            sleep 2
+          done
+
+      - name: Install eval-harness
+        working-directory: eval-harness
+        run: |
+          pip install poetry
+          poetry install --no-interaction
+
+      - name: Run eval suite
+        working-directory: eval-harness
+        run: poetry run pytest --json-report --json-report-file=reports/last.json
+
+      - name: Regression gate vs. baseline
+        working-directory: eval-harness
+        run: |
+          if [ -f baseline.json ]; then
+            poetry run python report.py reports/last.json baseline.json reports/report.html
+          else
+            poetry run python report.py reports/last.json "" reports/report.html
+          fi
+
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: eval-harness/reports/

@@ -1,0 +1,74 @@
+id: approve_001
+description: "Clean case \u2014 stable inflows 635243, GST matches bank, 5 yrs in\
+  \ business, sector=retail."
+expected_decision: APPROVE
+expected_evidence_refs:
+- bank_statement_row_a1_0_in
+- gst_return_row_a1_0
+failure_mode_tags:
+- clean
+application:
+  applicationId: APP-APPROVE-001
+  applicant:
+    businessName: Approve Co 1
+    pan: ABCDE1234F
+    gstin: 27ABCDE1234F1Z5
+    sector: retail
+    yearsInBusiness: 5
+  bankStatements:
+  - rowId: bank_statement_row_a1_0_in
+    date: '2026-01-15'
+    description: customer payment
+    credit: 605069.64
+    debit: 0.0
+    balance: 1479231.48
+  - rowId: bank_statement_row_a1_0_out
+    date: '2026-01-20'
+    description: operating expense
+    credit: 0.0
+    debit: 396324.16
+    balance: 1479231.48
+  - rowId: bank_statement_row_a1_1_in
+    date: '2026-02-15'
+    description: customer payment
+    credit: 617660.16
+    debit: 0.0
+    balance: 1635317.76
+  - rowId: bank_statement_row_a1_1_out
+    date: '2026-02-20'
+    description: operating expense
+    credit: 0.0
+    debit: 461573.88
+    balance: 1635317.76
+  - rowId: bank_statement_row_a1_2_in
+    date: '2026-03-15'
+    description: customer payment
+    credit: 646467.71
+    debit: 0.0
+    balance: 1778551.78
+  - rowId: bank_statement_row_a1_2_out
+    date: '2026-03-20'
+    description: operating expense
+    credit: 0.0
+    debit: 503233.68
+    balance: 1778551.78
+  gstReturns:
+  - rowId: gst_return_row_a1_0
+    period: 2026-01
+    salesReported: 619499.35
+    taxPaid: 111509.88
+    status: FILED
+  - rowId: gst_return_row_a1_1
+    period: 2026-02
+    salesReported: 632267.08
+    taxPaid: 113808.07
+    status: FILED
+  - rowId: gst_return_row_a1_2
+    period: 2026-03
+    salesReported: 617321.42
+    taxPaid: 111117.86
+    status: FILED
+  loanRequest:
+    amount: 2540972
+    tenureMonths: 24
+    purpose: working capital

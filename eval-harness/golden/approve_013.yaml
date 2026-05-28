@@ -1,0 +1,74 @@
+id: approve_013
+description: "Clean case \u2014 stable inflows 300299, GST matches bank, 9 yrs in\
+  \ business, sector=automotive."
+expected_decision: APPROVE
+expected_evidence_refs:
+- bank_statement_row_a13_0_in
+- gst_return_row_a13_0
+failure_mode_tags:
+- clean
+application:
+  applicationId: APP-APPROVE-013
+  applicant:
+    businessName: Approve Co 13
+    pan: ABCDE1234F
+    gstin: 27ABCDE1234F1Z5
+    sector: automotive
+    yearsInBusiness: 9
+  bankStatements:
+  - rowId: bank_statement_row_a13_0_in
+    date: '2026-01-15'
+    description: customer payment
+    credit: 299956.83
+    debit: 0.0
+    balance: 713869.63
+  - rowId: bank_statement_row_a13_0_out
+    date: '2026-01-20'
+    description: operating expense
+    credit: 0.0
+    debit: 186685.2
+    balance: 713869.63
+  - rowId: bank_statement_row_a13_1_in
+    date: '2026-02-15'
+    description: customer payment
+    credit: 296184.33
+    debit: 0.0
+    balance: 773976.02
+  - rowId: bank_statement_row_a13_1_out
+    date: '2026-02-20'
+    description: operating expense
+    credit: 0.0
+    debit: 236077.95
+    balance: 773976.02
+  - rowId: bank_statement_row_a13_2_in
+    date: '2026-03-15'
+    description: customer payment
+    credit: 309511.42
+    debit: 0.0
+    balance: 882957.94
+  - rowId: bank_statement_row_a13_2_out
+    date: '2026-03-20'
+    description: operating expense
+    credit: 0.0
+    debit: 200529.49
+    balance: 882957.94
+  gstReturns:
+  - rowId: gst_return_row_a13_0
+    period: 2026-01
+    salesReported: 295630.04
+    taxPaid: 53213.41
+    status: FILED
+  - rowId: gst_return_row_a13_1
+    period: 2026-02
+    salesReported: 301512.63
+    taxPaid: 54272.27
+    status: FILED
+  - rowId: gst_return_row_a13_2
+    period: 2026-03
+    salesReported: 292709.07
+    taxPaid: 52687.63
+    status: FILED
+  loanRequest:
+    amount: 1201196
+    tenureMonths: 24
+    purpose: working capital
