@@ -1,7 +1,7 @@
 package com.crediteval.agent.service;
 
 import com.crediteval.agent.cache.SemanticCache;
-import com.crediteval.agent.llm.ClaudeClient;
+import com.crediteval.agent.llm.OpenAiClient;
 import com.crediteval.agent.model.LoanApplication;
 import com.crediteval.agent.model.UnderwriteDecision;
 import com.crediteval.agent.outbox.OutboxWriter;
@@ -15,20 +15,20 @@ import java.util.UUID;
 @Service
 public class UnderwriteService {
 
-    private final ClaudeClient claude;
+    private final OpenAiClient llm;
     private final CashFlowAggregator cashFlow;
     private final GstConsistencyCheck gstCheck;
     private final FraudSignals fraudSignals;
     private final OutboxWriter outbox;
     private final SemanticCache cache;
 
-    public UnderwriteService(ClaudeClient claude,
+    public UnderwriteService(OpenAiClient llm,
                              CashFlowAggregator cashFlow,
                              GstConsistencyCheck gstCheck,
                              FraudSignals fraudSignals,
                              OutboxWriter outbox,
                              SemanticCache cache) {
-        this.claude = claude;
+        this.llm = llm;
         this.cashFlow = cashFlow;
         this.gstCheck = gstCheck;
         this.fraudSignals = fraudSignals;
@@ -44,7 +44,7 @@ public class UnderwriteService {
         var gstReport = gstCheck.check(app.gstReturns(), cashFlowSummary);
         var fraudReport = fraudSignals.scan(app);
 
-        String fingerprint = fingerprint(app, cashFlowSummary, gstReport, fraudReport);
+        String fingerprint = fingerprint(app);
         var cached = cache.get(fingerprint);
 
         UnderwriteDecision decision;
@@ -60,7 +60,7 @@ public class UnderwriteService {
                     new UnderwriteDecision.Cost(0, 0, 0.0),
                     System.currentTimeMillis() - started);
         } else {
-            var fresh = claude.decide(app, cashFlowSummary, gstReport, fraudReport, decisionId);
+            var fresh = llm.decide(app, cashFlowSummary, gstReport, fraudReport, decisionId);
             long latency = System.currentTimeMillis() - started;
             decision = new UnderwriteDecision(
                     fresh.decisionId(),
@@ -78,19 +78,45 @@ public class UnderwriteService {
         return decision;
     }
 
-    private String fingerprint(LoanApplication app,
-                               CashFlowAggregator.CashFlowSummary cf,
-                               GstConsistencyCheck.GstReport gst,
-                               FraudSignals.FraudReport fraud) {
-        return String.join("|",
-                app.applicant().sector(),
-                String.valueOf(app.applicant().yearsInBusiness()),
-                String.valueOf(Math.round(app.loanRequest().amount() / 100000) * 100000),
-                String.valueOf(Math.round(cf.averageMonthlyInflow() / 50000) * 50000),
-                String.valueOf(Math.round(cf.volatility() * 10) / 10.0),
-                String.valueOf(Math.round(gst.bankToGstRatio() * 10) / 10.0),
-                gst.hasFilingDefaults() ? "gst_def" : "gst_ok",
-                String.join(",", fraud.flags())
-        );
+    /**
+     * Cache key over the application's exact evidence content.
+     *
+     * An underwriting decision embeds line-item citations that reference this
+     * application's specific rowIds, so a cached decision is only valid for an
+     * identical dossier. An earlier coarse "risk bucket" fingerprint collided
+     * across distinct applicants — the eval harness's citation-grounding scorer
+     * caught one applicant being served another's decision and citations. The key
+     * is therefore a content hash of the rows and their values: identical input
+     * hits the cache (real idempotency value on retries / duplicate submissions),
+     * any difference misses, and two different applicants can never collide.
+     */
+    private String fingerprint(LoanApplication app) {
+        StringBuilder sb = new StringBuilder();
+        var applicant = app.applicant();
+        sb.append(applicant.sector()).append('|')
+          .append(applicant.yearsInBusiness()).append('|')
+          .append(applicant.pan()).append('|')
+          .append(applicant.gstin()).append('|')
+          .append(app.loanRequest().amount()).append('|')
+          .append(app.loanRequest().tenureMonths()).append('|');
+        for (var r : app.bankStatements()) {
+            sb.append(r.rowId()).append(':').append(r.credit()).append(',')
+              .append(r.debit()).append(',').append(r.balance()).append(';');
+        }
+        for (var g : app.gstReturns()) {
+            sb.append(g.rowId()).append(':').append(g.salesReported()).append(',')
+              .append(g.taxPaid()).append(',').append(g.status()).append(';');
+        }
+        return sha256(sb.toString());
+    }
+
+    private static String sha256(String input) {
+        try {
+            var digest = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(input.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(hash);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 unavailable", e);
+        }
     }
 }

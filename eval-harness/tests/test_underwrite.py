@@ -29,11 +29,24 @@ def _collect_evidence_ids(app: dict) -> set[str]:
 
 
 def _collect_evidence_values(app: dict) -> set[float]:
+    """Raw input numbers plus the basic aggregates the cash-flow tool derives
+    (sums and means of inflows/outflows). The agent legitimately cites computed
+    figures such as 'average monthly inflow', so those must count as grounded."""
     vals: set[float] = set()
+    credits, debits = [], []
     for r in app.get("bankStatements", []):
-        vals.update([float(r.get("credit", 0)), float(r.get("debit", 0)), float(r.get("balance", 0))])
+        cr, db = float(r.get("credit", 0)), float(r.get("debit", 0))
+        vals.update([cr, db, float(r.get("balance", 0))])
+        if cr:
+            credits.append(cr)
+        if db:
+            debits.append(db)
     for r in app.get("gstReturns", []):
         vals.update([float(r.get("salesReported", 0)), float(r.get("taxPaid", 0))])
+    for series in (credits, debits):
+        if series:
+            vals.add(sum(series))
+            vals.add(sum(series) / len(series))
     return vals
 
 
@@ -69,7 +82,7 @@ def test_golden_case(case_path: Path, schema, record_result):
             deterministic.score_latency(decision.get("latencyMs", latency_ms)),
             deterministic.score_cost(decision.get("cost", {}).get("usd", 0.0)),
             reference.score_decision_agreement(decision, expected_label),
-            reference.score_citation_precision_recall(decision, expected_refs),
+            reference.score_citation_precision_recall(decision, expected_refs, evidence_ids),
         ])
         if USE_LLM_JUDGE:
             from scorers import llm_judge

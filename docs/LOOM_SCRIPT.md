@@ -24,7 +24,7 @@ Record after Weekend 2 (v1→v5 results table is filled). Target audience: a sen
 **Screen**: README problem section.
 
 ### (0:30 – 1:30) Architecture — 60 seconds, no longer
-> "Three services, polyglot on purpose. Agent service in Java Spring Boot — one endpoint, three deterministic tools, Claude client with schema-validated retry and a Resilience4j circuit breaker. Ledger service, also Spring Boot, consumes decisions off Kafka via the outbox pattern and persists them append-only for regulatory replay. Eval harness in Python because that ecosystem — DeepEval, pytest — is where it lives.
+> "Three services, polyglot on purpose. Agent service in Java Spring Boot — one endpoint, three deterministic tools, OpenAI client (JSON mode) with schema-validated retry and a Resilience4j circuit breaker. Ledger service, also Spring Boot, consumes decisions off Kafka via the outbox pattern and persists them append-only for regulatory replay. Eval harness in Python because that ecosystem — DeepEval, pytest — is where it lives.
 >
 > The agent itself is deliberately simple — under 400 lines. The interesting engineering is the eval harness and the ledger, which is where I have unfair advantage from my payments-ledger work."
 
