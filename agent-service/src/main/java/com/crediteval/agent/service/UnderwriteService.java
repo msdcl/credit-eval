@@ -90,7 +90,7 @@ public class UnderwriteService {
      * hits the cache (real idempotency value on retries / duplicate submissions),
      * any difference misses, and two different applicants can never collide.
      */
-    private String fingerprint(LoanApplication app) {
+    static String fingerprint(LoanApplication app) {
         StringBuilder sb = new StringBuilder();
         var applicant = app.applicant();
         sb.append(applicant.sector()).append('|')

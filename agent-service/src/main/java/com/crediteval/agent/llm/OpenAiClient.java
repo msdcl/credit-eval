@@ -46,20 +46,7 @@ public class OpenAiClient {
 
     private final PromptBuilder promptBuilder;
     private final SchemaValidator validator;
-    private final RestTemplate http = buildRestTemplate();
-
-    /**
-     * Bounded connect/read timeouts so a stalled OpenAI socket fails fast into the
-     * schema-retry loop and, if it persists, the Resilience4j circuit breaker —
-     * rather than blocking the request thread indefinitely (a no-timeout client can
-     * hang a worker for hours on a single dropped connection).
-     */
-    private static RestTemplate buildRestTemplate() {
-        var factory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(10_000);
-        factory.setReadTimeout(45_000);
-        return new RestTemplate(factory);
-    }
+    private final RestTemplate http;
 
     @Value("${openai.api-key:}")
     private String apiKey;
@@ -79,9 +66,10 @@ public class OpenAiClient {
     @Value("${openai.base-url:https://api.openai.com}")
     private String baseUrl;
 
-    public OpenAiClient(PromptBuilder promptBuilder, SchemaValidator validator) {
+    public OpenAiClient(PromptBuilder promptBuilder, SchemaValidator validator, RestTemplate openAiRestTemplate) {
         this.promptBuilder = promptBuilder;
         this.validator = validator;
+        this.http = openAiRestTemplate;
     }
 
     @CircuitBreaker(name = "openai", fallbackMethod = "fallbackDecide")
@@ -215,7 +203,8 @@ public class OpenAiClient {
                 0L);
     }
 
-    private Decision decideByRules(CashFlowSummary cashFlow, GstReport gst, FraudReport fraud) {
+    // Package-private for unit testing the fallback rules directly.
+    Decision decideByRules(CashFlowSummary cashFlow, GstReport gst, FraudReport fraud) {
         if (!fraud.flags().isEmpty() || gst.hasFilingDefaults()) return Decision.REJECT;
         if (cashFlow.volatility() > 0.4 || gst.bankToGstRatio() > 1.5 || gst.bankToGstRatio() < 0.5) return Decision.REFER;
         return Decision.APPROVE;
