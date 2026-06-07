@@ -30,6 +30,10 @@ def record_result():
 
 
 def pytest_sessionfinish(session, exitstatus):
+    # Only the golden-set run records results. Don't clobber a real run's
+    # reports/last.json when only the offline unit tests ran (RESULTS empty).
+    if not RESULTS:
+        return
     out = REPORTS_DIR / "last.json"
     out.write_text(json.dumps({"results": RESULTS}, indent=2, default=str))
     print(f"\nWrote per-case results to {out}")

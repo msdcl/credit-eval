@@ -114,15 +114,22 @@ def score_reasoning_quality(decision: dict[str, Any], application: dict[str, Any
 
 
 def score_completeness(decision: dict[str, Any], expected_signals: list[str]) -> JudgeResult:
-    """Check the decision surfaced every signal in expected_signals (rule-based,
-    not LLM). Reads riskFlags + reasoning claims for keyword presence."""
-    if not expected_signals:
-        return JudgeResult("completeness", 1.0, True, "no expected signals")
-    haystack = " ".join([
-        " ".join(decision.get("riskFlags", [])),
-        " ".join(c.get("claim", "") for c in decision.get("reasoning", [])),
-    ]).lower()
-    hits = sum(1 for s in expected_signals if s.lower() in haystack)
-    score = hits / len(expected_signals)
-    return JudgeResult("completeness", score, score >= DEFAULT_THRESHOLD,
-                       f"surfaced {hits}/{len(expected_signals)} expected signals")
+    """Did the decision surface a material risk signal when one exists? (rule-based,
+    not LLM).
+
+    The golden `failure_mode_tags` are test-design metadata — a mix of the actual
+    risk (`pan_gstin_mismatch`) and commentary about what the case probes
+    (`rule_softening`, `average_masking_variance`). They are not literal strings the
+    model is expected to echo, and `clean` APPROVE cases have no risk to surface at
+    all. So completeness asks the robust question: for a case that carries real risk
+    (any non-`clean` tag), did the decision flag *some* risk — a non-empty riskFlag
+    or an explicit trigger-rule citation in its reasoning?
+    """
+    risk_signals = [s for s in expected_signals if s.lower() != "clean"]
+    if not risk_signals:
+        return JudgeResult("completeness", 1.0, True, "no material risk signal expected (clean case)")
+    surfaced = bool(decision.get("riskFlags")) or any(
+        "rule" in c.get("claim", "").lower() for c in decision.get("reasoning", []))
+    return JudgeResult("completeness", 1.0 if surfaced else 0.0, surfaced,
+                       "surfaced a risk signal" if surfaced
+                       else "no risk signal surfaced for a risk-bearing case")

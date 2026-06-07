@@ -33,6 +33,8 @@ Thumbs.db
 eval-harness/reports/*.html
 eval-harness/reports/*.json
 !eval-harness/reports/.gitkeep
+**/.deepeval_telemtry.txt
+**/.deepeval/
 
 # Logs
 *.log
