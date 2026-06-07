@@ -26,8 +26,20 @@ def score_schema(decision: dict[str, Any], schema: dict[str, Any]) -> ScoreResul
     return ScoreResult("schema_valid", True)
 
 
+def _ref_resolves(ref: str, evidence_ids: set[str]) -> bool:
+    """A citation resolves if it points at a real input row, or at a tool-derived
+    evidence ref. Bank/GST claims must cite a literal input rowId (guards against
+    hallucinated rows); fraud signals are produced by the FraudSignals tool at
+    runtime (prefix `fraud_signal_`) and are not part of the raw application, so
+    they resolve by sanctioned prefix rather than by input membership."""
+    if ref in evidence_ids:
+        return True
+    return ref.startswith("fraud_signal")
+
+
 def score_citations_resolve(decision: dict[str, Any], evidence_ids: set[str]) -> ScoreResult:
-    missing = [c["evidenceRef"] for c in decision.get("reasoning", []) if c.get("evidenceRef") not in evidence_ids]
+    missing = [c["evidenceRef"] for c in decision.get("reasoning", [])
+               if not _ref_resolves(c.get("evidenceRef", ""), evidence_ids)]
     if missing:
         return ScoreResult("citations_resolve", False, f"unresolved: {missing[:3]}")
     return ScoreResult("citations_resolve", True)

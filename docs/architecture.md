@@ -9,7 +9,7 @@ embedded in the README in Phase 4.
 ### Agent service (`agent-service/`)
 - Java 21, Spring Boot 3.3
 - Single endpoint: `POST /underwrite`
-- Anthropic Claude Java SDK behind a Resilience4j circuit breaker
+- OpenAI Chat Completions API (JSON mode) behind a Resilience4j circuit breaker
 - Three deterministic tools called before the LLM:
   - `CashFlowAggregator` — monthly inflow/outflow/volatility
   - `GstConsistencyCheck` — bank-vs-GST revenue reconciliation
@@ -38,7 +38,7 @@ embedded in the README in Phase 4.
 
 1. Client POSTs a `LoanApplication` to the agent service.
 2. Agent runs the three deterministic tools to produce structured summaries.
-3. Agent calls Claude with the application + tool outputs and a JSON-Schema-constrained system prompt requiring `evidenceRef` on every claim.
+3. Agent calls OpenAI with the application + tool outputs and a JSON-Schema-constrained system prompt requiring `evidenceRef` on every claim.
 4. Agent validates the response; on schema failure, retries up to 3 times.
 5. Agent writes the full reasoning trace to the outbox table inside the decision transaction.
 6. A poller drains the outbox to Kafka topic `decisions`.
@@ -49,7 +49,7 @@ embedded in the README in Phase 4.
 
 - **Observability**: Micrometer + OpenTelemetry → Prometheus → Grafana
 - **Semantic cache**: Redis, cosine similarity ≥ 0.95 over embeddings of the input
-- **Circuit breaker**: Resilience4j on the Claude client; falls back to a deterministic rule-based scorer when budget exceeded
+- **Circuit breaker**: Resilience4j on the OpenAI client; falls back to a deterministic rule-based scorer when budget exceeded
 
 ## Non-goals
 

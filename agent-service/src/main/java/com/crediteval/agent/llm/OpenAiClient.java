@@ -26,47 +26,65 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Calls the Anthropic Messages API directly via HTTP (no external SDK needed,
- * keeps the dependency surface small). Builds the prompt, validates the
- * response against decision.schema.json, retries on schema failure.
+ * Calls the OpenAI Chat Completions API directly via HTTP (no external SDK,
+ * keeps the dependency surface small). Builds the prompt, requests strict JSON
+ * output via response_format, validates the response against
+ * decision.schema.json, and retries on schema failure.
  *
- * Pricing constants used here are placeholders for cost accounting; update
- * before relying on them in resume bullets.
+ * Pricing constants below are for gpt-4o-mini; update them if you change the
+ * model before quoting cost numbers.
  */
 @Component
-public class ClaudeClient {
+public class OpenAiClient {
 
-    private static final Logger log = LoggerFactory.getLogger(ClaudeClient.class);
+    private static final Logger log = LoggerFactory.getLogger(OpenAiClient.class);
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    private static final double USD_PER_INPUT_MTOK = 3.0;
-    private static final double USD_PER_OUTPUT_MTOK = 15.0;
+    // gpt-4o-mini pricing (USD per 1M tokens). Update if you switch models.
+    private static final double USD_PER_INPUT_MTOK = 0.15;
+    private static final double USD_PER_OUTPUT_MTOK = 0.60;
 
     private final PromptBuilder promptBuilder;
     private final SchemaValidator validator;
-    private final RestTemplate http = new RestTemplate();
+    private final RestTemplate http = buildRestTemplate();
 
-    @Value("${anthropic.api-key:}")
+    /**
+     * Bounded connect/read timeouts so a stalled OpenAI socket fails fast into the
+     * schema-retry loop and, if it persists, the Resilience4j circuit breaker —
+     * rather than blocking the request thread indefinitely (a no-timeout client can
+     * hang a worker for hours on a single dropped connection).
+     */
+    private static RestTemplate buildRestTemplate() {
+        var factory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(10_000);
+        factory.setReadTimeout(45_000);
+        return new RestTemplate(factory);
+    }
+
+    @Value("${openai.api-key:}")
     private String apiKey;
 
-    @Value("${anthropic.model:claude-sonnet-4-6}")
+    @Value("${openai.model:gpt-4o-mini}")
     private String model;
 
-    @Value("${anthropic.max-tokens:4096}")
+    @Value("${openai.max-tokens:4096}")
     private int maxTokens;
+
+    @Value("${openai.temperature:0}")
+    private double temperature;
 
     @Value("${underwrite.schema-retry-max-attempts:3}")
     private int maxAttempts;
 
-    @Value("${anthropic.base-url:https://api.anthropic.com}")
+    @Value("${openai.base-url:https://api.openai.com}")
     private String baseUrl;
 
-    public ClaudeClient(PromptBuilder promptBuilder, SchemaValidator validator) {
+    public OpenAiClient(PromptBuilder promptBuilder, SchemaValidator validator) {
         this.promptBuilder = promptBuilder;
         this.validator = validator;
     }
 
-    @CircuitBreaker(name = "claude", fallbackMethod = "fallbackDecide")
+    @CircuitBreaker(name = "openai", fallbackMethod = "fallbackDecide")
     public UnderwriteDecision decide(LoanApplication app,
                                      CashFlowSummary cashFlow,
                                      GstReport gst,
@@ -79,7 +97,7 @@ public class ClaudeClient {
         Throwable lastError = null;
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
             try {
-                ClaudeResponse resp = callApi(system, user);
+                OpenAiResponse resp = callApi(system, user);
                 JsonNode parsed = parseJson(resp.text);
                 Set<ValidationMessage> errors = validator.validate(parsed);
                 if (errors.isEmpty()) {
@@ -96,46 +114,50 @@ public class ClaudeClient {
         throw new RuntimeException("Exhausted " + maxAttempts + " attempts", lastError);
     }
 
-    private ClaudeResponse callApi(String system, String user) {
+    private OpenAiResponse callApi(String system, String user) {
         if (apiKey == null || apiKey.isBlank()) {
-            throw new IllegalStateException("ANTHROPIC_API_KEY is not set");
+            throw new IllegalStateException("OPENAI_API_KEY is not set");
         }
         Map<String, Object> body = new HashMap<>();
         body.put("model", model);
         body.put("max_tokens", maxTokens);
-        body.put("system", system);
-        body.put("messages", List.of(Map.of("role", "user", "content", user)));
+        body.put("temperature", temperature);
+        // Force valid JSON output. Safe because the prompt explicitly asks for JSON.
+        body.put("response_format", Map.of("type", "json_object"));
+        body.put("messages", List.of(
+                Map.of("role", "system", "content", system),
+                Map.of("role", "user", "content", user)));
 
         HttpHeaders headers = new HttpHeaders();
-        headers.set("x-api-key", apiKey);
-        headers.set("anthropic-version", "2023-06-01");
+        headers.setBearerAuth(apiKey);
         headers.setContentType(MediaType.APPLICATION_JSON);
 
         @SuppressWarnings("unchecked")
         Map<String, Object> resp = http.postForObject(
-                baseUrl + "/v1/messages",
+                baseUrl + "/v1/chat/completions",
                 new HttpEntity<>(body, headers),
                 Map.class);
 
         if (resp == null) throw new RuntimeException("null response");
 
         @SuppressWarnings("unchecked")
-        List<Map<String, Object>> content = (List<Map<String, Object>>) resp.get("content");
-        String text = content.stream()
-                .filter(c -> "text".equals(c.get("type")))
-                .map(c -> (String) c.get("text"))
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("no text content"));
+        List<Map<String, Object>> choices = (List<Map<String, Object>>) resp.get("choices");
+        if (choices == null || choices.isEmpty()) throw new RuntimeException("no choices in response");
+
+        @SuppressWarnings("unchecked")
+        Map<String, Object> message = (Map<String, Object>) choices.get(0).get("message");
+        String text = message == null ? null : (String) message.get("content");
+        if (text == null || text.isBlank()) throw new RuntimeException("no message content");
 
         @SuppressWarnings("unchecked")
         Map<String, Object> usage = (Map<String, Object>) resp.get("usage");
-        int promptTokens = usage == null ? 0 : ((Number) usage.getOrDefault("input_tokens", 0)).intValue();
-        int completionTokens = usage == null ? 0 : ((Number) usage.getOrDefault("output_tokens", 0)).intValue();
+        int promptTokens = usage == null ? 0 : ((Number) usage.getOrDefault("prompt_tokens", 0)).intValue();
+        int completionTokens = usage == null ? 0 : ((Number) usage.getOrDefault("completion_tokens", 0)).intValue();
 
         double usd = (promptTokens / 1_000_000.0) * USD_PER_INPUT_MTOK
                 + (completionTokens / 1_000_000.0) * USD_PER_OUTPUT_MTOK;
 
-        return new ClaudeResponse(text, promptTokens, completionTokens, usd);
+        return new OpenAiResponse(text, promptTokens, completionTokens, usd);
     }
 
     private JsonNode parseJson(String text) throws Exception {
@@ -148,7 +170,7 @@ public class ClaudeClient {
         return MAPPER.readTree(trimmed.substring(start, end + 1));
     }
 
-    private UnderwriteDecision toDecision(JsonNode node, String decisionId, String applicationId, ClaudeResponse resp) {
+    private UnderwriteDecision toDecision(JsonNode node, String decisionId, String applicationId, OpenAiResponse resp) {
         String decisionStr = node.path("decision").asText("REFER").toUpperCase();
         Decision decision = Decision.valueOf(decisionStr);
         double confidence = node.path("confidence").asDouble(0.0);
@@ -199,5 +221,5 @@ public class ClaudeClient {
         return Decision.APPROVE;
     }
 
-    private record ClaudeResponse(String text, int promptTokens, int completionTokens, double usd) {}
+    private record OpenAiResponse(String text, int promptTokens, int completionTokens, double usd) {}
 }

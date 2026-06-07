@@ -11,6 +11,12 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
+  flyway:
+    # The agent and ledger services share one Postgres database but own different
+    # tables and different V1 migrations. Each keeps its own Flyway history table so
+    # their migration versions don't collide in a shared schema_history.
+    table: flyway_history_ledger
+    baseline-on-migrate: true
   kafka:
     bootstrap-servers: localhost:9092
     consumer:

@@ -43,18 +43,29 @@ def classify(case_id: str, scorer_name: str, detail: str) -> str:
 
 
 def numeric_grounding_check(decision: dict[str, Any], evidence_values: set[float]) -> list[TaggedFailure]:
-    """Detect hallucinated_numeric: a 'value' in reasoning that doesn't appear in source data."""
+    """Detect hallucinated_numeric: a large 'value' in reasoning that is neither a
+    raw source number nor a basic aggregate of the source data.
+
+    `evidence_values` carries both raw input values and tool-derived aggregates
+    (sums/means of inflows and outflows). A value is grounded if it matches any of
+    these within a 1% tolerance. Small values (|v| <= 100) are ratios, volatility,
+    years-in-business, or counts — legitimately computed and not flagged. The prompt
+    explicitly permits values computed from the input, so only large numbers that
+    match nothing in the data are treated as hallucinations.
+    """
     failures = []
+    vals = [e for e in evidence_values if isinstance(e, (int, float))]
     for c in decision.get("reasoning", []):
         v = c.get("value")
-        if v is None:
+        if not isinstance(v, (int, float)) or v == 0:
             continue
-        if isinstance(v, (int, float)) and v not in evidence_values and v != 0:
-            # only flag values that look like raw source numbers (not computed ratios)
-            if abs(v) > 100:
-                failures.append(TaggedFailure(
-                    case_id=decision.get("applicationId", ""),
-                    tag=HALLUCINATED_NUMERIC,
-                    detail=f"value {v} for claim '{c.get('claim','')[:60]}' not in source data",
-                ))
+        if abs(v) <= 100:
+            continue
+        grounded = any(abs(v - e) <= max(1.0, abs(e) * 0.01) for e in vals)
+        if not grounded:
+            failures.append(TaggedFailure(
+                case_id=decision.get("applicationId", ""),
+                tag=HALLUCINATED_NUMERIC,
+                detail=f"value {v} for claim '{c.get('claim','')[:60]}' not in source data",
+            ))
     return failures

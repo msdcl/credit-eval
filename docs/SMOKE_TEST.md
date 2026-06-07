@@ -10,14 +10,14 @@ python3 --version          # 3.11+
 docker --version           # any modern
 docker-compose --version   # any modern
 
-# Anthropic key in your shell
-echo $ANTHROPIC_API_KEY    # should print sk-ant-...
+# OpenAI key in your shell
+echo $OPENAI_API_KEY    # should print sk-...
 ```
 
-If `ANTHROPIC_API_KEY` is unset, get a key from console.anthropic.com → put **$10 in credit** (you'll burn ~$2 across smoke test + first eval).
+If `OPENAI_API_KEY` is unset, get a key from platform.openai.com → put **$5 in credit** (you'll burn well under $1 across smoke test + first eval on gpt-4o-mini).
 
 ```bash
-echo "export ANTHROPIC_API_KEY=sk-ant-..." >> ~/.zshrc && source ~/.zshrc
+echo "export OPENAI_API_KEY=sk-..." >> ~/.zshrc && source ~/.zshrc
 ```
 
 ---
@@ -67,7 +67,7 @@ curl http://localhost:8080/actuator/health
 **Likely failures**:
 | Symptom | Fix |
 |---|---|
-| `Could not resolve placeholder 'anthropic.api-key'` | env var not visible to Gradle. Re-source shell. |
+| `Could not resolve placeholder 'openai.api-key'` | env var not visible to Gradle. Re-source shell. |
 | Flyway error `relation outbox already exists` | drop crediteval schema: `docker exec credit-eval-postgres psql -U crediteval -d crediteval -c "DROP TABLE IF EXISTS outbox; DROP TABLE IF EXISTS flyway_schema_history;"` and retry |
 | Kafka connection refused | redpanda still starting; wait 30s |
 
@@ -119,7 +119,7 @@ curl -sS -X POST http://localhost:8080/underwrite \
 |---|---|
 | 500 + log says `Exhausted 3 attempts` | The LLM keeps returning invalid JSON. Open agent log — look at what it returned. Usually a markdown-fenced response. Tighten the v5 prompt's "no markdown fences" line. |
 | 500 + log says schema validation failed | Print the LLM's raw output. Compare against `decision.schema.json`. Most common cause: `evidenceRef` doesn't match the required prefix pattern. |
-| 200 but `decision` is `REFER` with reason `llm_unavailable_fallback` | Circuit breaker tripped or API key invalid. Check log for `x-api-key` errors. |
+| 200 but `decision` is `REFER` with reason `llm_unavailable_fallback` | Circuit breaker tripped or API key invalid. Check log for `Authorization` / 401 errors. |
 | Connection refused | Agent service died — go back to its log |
 
 ---
@@ -205,7 +205,7 @@ If all 5 pass, the system has a heartbeat. **Next**: run the full 40-case harnes
 In rough order:
 
 1. **Read the log of whichever service is misbehaving.** Spring Boot stacktraces are precise.
-2. **Compare the LLM's raw output to the schema.** 80% of debugging here is "what did Claude actually return."
+2. **Compare the LLM's raw output to the schema.** 80% of debugging here is "what did the model actually return."
 3. **Drop the DB and re-migrate** — fresh state is faster than diagnosing migration drift.
 4. **Ask me to debug.** Paste the failing log + the request that caused it. Don't paste your API key.
 

@@ -1,6 +1,8 @@
 package com.crediteval.ledger.store;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -20,6 +22,7 @@ public class DecisionEntity {
     @Column(name = "application_id", nullable = false)
     private String applicationId;
 
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "payload", columnDefinition = "jsonb", nullable = false)
     private String payload;
 

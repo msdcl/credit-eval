@@ -1,0 +1,10 @@
+# Core eval-harness dependencies (always required)
+pytest==8.3.3
+requests==2.32.3
+PyYAML==6.0.2
+jsonschema==4.23.0
+
+# LLM-as-judge scorers (optional, only needed when EVAL_USE_LLM_JUDGE=1)
+# DeepEval pulls in a large dependency tree; install separately if you want
+# the faithfulness / reasoning-quality / completeness judges.
+#   pip install deepeval==1.5.9

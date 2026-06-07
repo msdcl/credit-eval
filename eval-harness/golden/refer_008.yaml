@@ -1,5 +1,5 @@
 id: refer_008
-description: "Volatility 0.3-0.5 \u2192 REFER for human review."
+description: Volatility 0.3-0.5 → REFER for human review.
 expected_decision: REFER
 expected_evidence_refs:
 - bank_statement_row_f8_0_in
@@ -17,71 +17,71 @@ application:
   - rowId: bank_statement_row_f8_0_in
     date: '2026-01-15'
     description: customer payment
-    credit: 299968.15
+    credit: 210000.0
     debit: 0.0
-    balance: 870238.19
+    balance: 779800.0
   - rowId: bank_statement_row_f8_0_out
     date: '2026-01-20'
     description: operating expense
     credit: 0.0
-    debit: 189729.96
-    balance: 870238.19
+    debit: 130200.0
+    balance: 779800.0
   - rowId: bank_statement_row_f8_1_in
     date: '2026-02-15'
     description: customer payment
-    credit: 471165.66
+    credit: 560000.0
     debit: 0.0
-    balance: 1042020.25
+    balance: 992600.0
   - rowId: bank_statement_row_f8_1_out
     date: '2026-02-20'
     description: operating expense
     credit: 0.0
-    debit: 299383.59
-    balance: 1042020.25
+    debit: 347200.0
+    balance: 992600.0
   - rowId: bank_statement_row_f8_2_in
     date: '2026-03-15'
     description: customer payment
-    credit: 353337.5
+    credit: 330000.0
     debit: 0.0
-    balance: 1170680.28
+    balance: 1118000.0
   - rowId: bank_statement_row_f8_2_out
     date: '2026-03-20'
     description: operating expense
     credit: 0.0
-    debit: 224677.47
-    balance: 1170680.28
+    debit: 204600.0
+    balance: 1118000.0
   - rowId: bank_statement_row_f8_3_in
     date: '2026-04-15'
     description: customer payment
-    credit: 509044.14
+    credit: 520000.0
     debit: 0.0
-    balance: 1294644.09
+    balance: 1315600.0
   - rowId: bank_statement_row_f8_3_out
     date: '2026-04-20'
     description: operating expense
     credit: 0.0
-    debit: 385080.33
-    balance: 1294644.09
+    debit: 322400.0
+    balance: 1315600.0
   gstReturns:
   - rowId: gst_return_row_f8_0
     period: 2026-01
-    salesReported: 377987.06
-    taxPaid: 68037.67
+    salesReported: 207900.0
+    taxPaid: 37422.0
     status: FILED
   - rowId: gst_return_row_f8_1
     period: 2026-02
-    salesReported: 383873.88
-    taxPaid: 69097.3
+    salesReported: 554400.0
+    taxPaid: 99792.0
     status: FILED
   - rowId: gst_return_row_f8_2
     period: 2026-03
-    salesReported: 385359.31
-    taxPaid: 69364.68
+    salesReported: 326700.0
+    taxPaid: 58806.0
     status: FILED
   - rowId: gst_return_row_f8_3
     period: 2026-04
-    salesReported: 374258.21
-    taxPaid: 67366.48
+    salesReported: 514800.0
+    taxPaid: 92664.0
     status: FILED
   loanRequest:
     amount: 1140000
