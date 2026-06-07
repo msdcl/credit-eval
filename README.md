@@ -215,9 +215,10 @@ These are real defects the harness caught during development — not hypothetica
 Honest list — naming what was not built is a senior signal.
 
 - **No real PII.** All 40 golden cases are synthetic.
-- **No production deployment.** Local `docker-compose` only; the Grafana dashboard is a screenshot in this README.
+- **No production deployment.** Local `docker-compose` only.
+- **Metrics endpoint, but no dashboard stack.** The agent exposes Spring Boot Actuator with a Prometheus scrape endpoint (`/actuator/prometheus`, via Micrometer) and an OpenTelemetry tracing bridge on the classpath. A Prometheus server and Grafana dashboard are **not** wired into the local compose — standing up that stack and a board is a documented next step, not something this repo ships.
 - **No multi-tenant or SaaS layer.** Single-tenant, single-user.
-- **No web UI.** The demo is the CLI eval runner, the HTML report, and a 5-minute Loom video.
+- **No web UI.** The demo is the CLI eval runner and the HTML report. (A 5-minute Loom walkthrough is a planned deliverable, not yet recorded.)
 - **No fine-tuning.** Prompt iteration only.
 - **The 40-case golden set is not exhaustive.** Real lenders run thousands of cases across sector, geography, ticket size. This harness demonstrates the *shape* of the work, not the scale.
 - **No human-in-the-loop UI for the refer-to-human bucket.** The decision lands in the ledger; a real deployment would route it to a queue with reviewer SLAs.
@@ -299,9 +300,17 @@ End-to-end working: both services boot, the agent produces real OpenAI-backed de
 |---|---|
 | 1 — Agent service (tools, schema-retry, circuit breaker, content-hash cache) | ✅ |
 | 2 — Eval harness (40 golden cases, 3 scorer types, failure taxonomy, calibrated) | ✅ |
-| 3 — Ledger (outbox → Kafka → append-only Postgres → `/trace` replay) | ✅ |
+| 3 — Ledger (outbox → Kafka with DLT → date-partitioned, DB-enforced append-only Postgres → `/trace` replay) | ✅ |
 | 4 — Prompt journey v1→v7, results filled, HTML regression report | ✅ |
 | Remaining | LLM-as-judge run (`EVAL_USE_LLM_JUDGE=1`), Loom video, Grafana screenshot |
+
+### Production-hardening pass
+A staff-level robustness pass on top of the working build (unit-tested offline; persistence/integration paths that need live infra are noted):
+
+- **Kafka dead-letter handling.** The decisions consumer now runs under a `DefaultErrorHandler`: bounded retries for transient faults, then a `DeadLetterPublishingRecoverer` routes the record to `decisions.DLT`. A malformed payload (`PoisonMessageException`) is classified non-retryable and dead-lettered immediately, so one bad message can no longer poison-loop and block the partition.
+- **Real date partitioning + DB-enforced append-only.** `decisions` is now a `PARTITION BY RANGE (partition_date)` table (composite PK) with Postgres `RULE`s that rewrite `UPDATE`/`DELETE` to no-ops — append-only is enforced by the database, not by convention (migration `V2`).
+- **Input + error contract.** `@Size` bounds on the application's list fields; a `@RestControllerAdvice` maps validation → 400, open circuit breaker → 503, and everything else → 500 without leaking stack traces.
+- **Tests on the riskiest code.** Previously only the deterministic tools were covered. Added `OpenAiClient` tests (schema-retry, exhaustion, JSON-from-prose parsing, cost calc, fallback rules — offline via `MockRestServiceServer`), ledger idempotency + poison-classification tests, and offline judge-wiring tests. agent-service 19/19, ledger-service 7/7, eval judge unit tests 6/6.
 
 ### Defects the harness surfaced and fixed during bring-up
 - **Cache fingerprint collision** — one applicant served another's decision + citations (caught by citation-grounding scorer). Fixed with content-hash cache key.

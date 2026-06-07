@@ -19,10 +19,10 @@ embedded in the README in Phase 4.
 
 ### Ledger service (`ledger-service/`)
 - Java 21, Spring Boot 3.3
-- Kafka consumer on topic `decisions`
-- Append-only Postgres tables, partitioned by date
+- Kafka consumer on topic `decisions`, with bounded-retry + dead-letter (`decisions.DLT`) handling so a poison message can't block the partition; malformed payloads are classified non-retryable and dead-lettered immediately
+- Postgres `decisions` table range-partitioned by `partition_date` (composite PK), append-only enforced at the DB via `RULE`s that no-op `UPDATE`/`DELETE`
 - Replay API: `GET /decisions/{id}/trace`
-- Idempotent on `decision_id`
+- Idempotent on `decision_id` (exactly-once persist under at-least-once delivery)
 
 ### Eval harness (`eval-harness/`)
 - Python 3.11, Pytest, DeepEval
@@ -47,9 +47,9 @@ embedded in the README in Phase 4.
 
 ## Cross-cutting
 
-- **Observability**: Micrometer + OpenTelemetry → Prometheus → Grafana
-- **Semantic cache**: Redis, cosine similarity ≥ 0.95 over embeddings of the input
-- **Circuit breaker**: Resilience4j on the OpenAI client; falls back to a deterministic rule-based scorer when budget exceeded
+- **Observability**: Spring Boot Actuator exposes a Prometheus scrape endpoint (`/actuator/prometheus`, via Micrometer) and an OpenTelemetry tracing bridge is on the classpath. A Prometheus/Grafana stack is not included in the local compose (documented next step).
+- **Decision cache**: Redis, keyed on a SHA-256 content hash of the application. Identical dossiers hit (idempotency on retries / duplicate submissions); any difference misses; distinct applicants never collide. (An earlier coarse risk-bucket key collided across applicants — see the README Failure Analysis.)
+- **Circuit breaker**: Resilience4j on the OpenAI client; a bounded HTTP timeout plus schema-retry feed it, and it falls back to a deterministic rule-based scorer when the OpenAI call keeps failing or the breaker is open.
 
 ## Non-goals
 
